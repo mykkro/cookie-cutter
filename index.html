@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookie Cutter Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 2l3.6 8.6 9.4.8-7.1 6.1 2.2 9.1L16 21.8 7.9 26.6l2.2-9.1L3 11.4l9.4-.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <div>
+        <h1 data-i18n="title">Cookie Cutter Studio</h1>
+        <p data-i18n="subtitle"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="undoBtn" class="ghost" data-i18n="undo">Undo</button>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en">EN</button><button data-lang="cs">CZ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: shape sources and paths -->
+    <aside class="panel left">
+      <section>
+        <h2 data-i18n="sec.shape">Shape</h2>
+        <div class="row">
+          <select id="presetSel" aria-label="Preset"></select>
+        </div>
+        <div class="row">
+          <button id="svgBtn" data-i18n="importSvg">Import SVG</button>
+          <button id="imgBtn" data-i18n="importImg">Import image</button>
+          <input type="file" id="svgFile" accept=".svg,image/svg+xml" hidden>
+          <input type="file" id="imgFile" accept="image/*" hidden>
+        </div>
+        <details id="traceBox">
+          <summary data-i18n="trace.title">Image tracing</summary>
+          <label class="field"><span data-i18n="trace.mode">Mode</span>
+            <select id="trMode">
+              <option value="lines" data-i18n="trace.lines">Line art</option>
+              <option value="filled" data-i18n="trace.filled">Filled</option>
+              <option value="levels" data-i18n="trace.levels">Levels</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="trace.threshold">Threshold</span><input type="range" id="trThreshold" min="20" max="250" value="200"><output></output></label>
+          <label class="field"><span data-i18n="trace.gap">Gap</span><input type="range" id="trGap" min="0" max="6" step="0.5" value="1.5"><output></output></label>
+          <label class="field"><span data-i18n="trace.simplify">Simplify</span><input type="range" id="trSimplify" min="0.2" max="3" step="0.1" value="0.8"><output></output></label>
+          <label class="field"><span data-i18n="trace.levelsN">Levels</span><input type="range" id="trLevels" min="2" max="6" step="1" value="3"><output></output></label>
+          <label class="field"><span data-i18n="trace.resolution">Resolution</span><input type="range" id="trRes" min="200" max="1200" step="50" value="700"><output></output></label>
+          <label class="check"><input type="checkbox" id="trSmooth" checked> <span data-i18n="trace.smooth">Smooth</span></label>
+          <label class="check"><input type="checkbox" id="trInvert"> <span data-i18n="trace.invert">Invert</span></label>
+          <button id="trApply" data-i18n="trace.apply">Trace again</button>
+        </details>
+        <button id="clearBtn" class="ghost danger" data-i18n="clear">Clear all</button>
+      </section>
+
+      <section class="grow">
+        <h2 data-i18n="sec.paths">Paths</h2>
+        <ul id="pathList" class="pathlist"></ul>
+        <div id="pathProps" class="props"></div>
+      </section>
+
+      <section>
+        <h2 data-i18n="sec.project">Project</h2>
+        <div class="row">
+          <button id="saveBtn" data-i18n="save">Save project</button>
+          <button id="openBtn" data-i18n="open">Open project</button>
+          <input type="file" id="projFile" accept=".json,application/json" hidden>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER: 2D + 3D -->
+    <section class="views">
+      <div class="view">
+        <div class="viewbar">
+          <h2 data-i18n="view2d">2D design</h2>
+          <div class="tools" role="group">
+            <button data-tool="select" class="on" data-i18n="tool.select">Select</button>
+            <button data-tool="pen" data-i18n="tool.pen">Freehand</button>
+            <button data-tool="poly" data-i18n="tool.poly">Polyline</button>
+            <button id="fitBtn" class="ghost" data-i18n="fit">Fit</button>
+            <label class="check small"><input type="checkbox" id="refChk" checked> <span data-i18n="showRef">Reference image</span></label>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="c2d"></canvas></div>
+        <p id="hint" class="hint"></p>
+      </div>
+      <div class="view">
+        <div class="viewbar">
+          <h2 data-i18n="view3d">3D preview</h2>
+          <div class="tools"><button id="resetViewBtn" class="ghost" data-i18n="resetView">Reset view</button></div>
+        </div>
+        <div id="v3d" class="canvas-wrap"></div>
+        <p id="stats" class="hint"></p>
+      </div>
+    </section>
+
+    <!-- RIGHT: parameters and export -->
+    <aside class="panel right">
+      <section>
+        <h2 data-i18n="sec.params">Parameters</h2>
+        <form id="params" autocomplete="off" onsubmit="return false"></form>
+      </section>
+      <section>
+        <h2 data-i18n="sec.export">Export</h2>
+        <div id="warnings" class="warnings"></div>
+        <div class="row">
+          <button id="stlBtn" class="primary" data-i18n="exportStl">Download STL</button>
+          <button id="scadBtn" data-i18n="exportScad">Download OpenSCAD</button>
+        </div>
+        <details class="tips">
+          <summary data-i18n="tips.title">Printing tips</summary>
+          <p data-i18n="tips.body"></p>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <script src="vendor/clipper.js"></script>
+  <script src="vendor/earcut.min.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/geom.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/trace.js"></script>
+  <script src="js/svgimport.js"></script>
+  <script src="js/editor2d.js"></script>
+  <script src="js/viewer3d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

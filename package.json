@@ -1,0 +1,9 @@
+{
+  "name": "cookie-cutter-studio",
+  "version": "1.0.0",
+  "description": "Browser app generating 3D-printable cookie cutters and stamps (STL / OpenSCAD)",
+  "private": true,
+  "scripts": {
+    "test": "node tests/geometry.test.js"
+  }
+}
