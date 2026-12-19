@@ -37,7 +37,7 @@ or the relief height in a stamp.
 
 ### Presets
 Choose one from the list; it loads immediately and replaces the current design (Ctrl+Z restores the previous one). The presets are a star, a heart, a Christmas tree with baubles,
-yin-yang, two hedgehogs, a moon, a snowflake, a gingerbread man, a shark, a diamond with three bars, a punk cat, a bat emblem, a beer mug (its handle opening has its own cutting wall, so it is cut all the way through), a second punk cat, a gorilla, a second shark and a circle.
+yin-yang, three hedgehogs, a moon, a snowflake, a gingerbread man, a shark, a diamond with three bars, a punk cat, a bat emblem, a beer mug (its handle opening has its own cutting wall, so it is cut all the way through), a second punk cat, a gorilla, a second shark and a circle.
 
 ### Image import (PNG/JPG)
 Press **Import image**, or drop a file onto the window. The image is shown under the paths as a

@@ -9,7 +9,7 @@ The UI is in English and Czech (switch with **EN / CZ** in the top right corner)
 ## Features
 
 - **Shape sources**
-  - Built-in presets: star, heart, Christmas tree, yin-yang, hedgehog, hedgehog 2, moon, snowflake,
+  - Built-in presets: star, heart, Christmas tree, yin-yang, hedgehog, hedgehog 2, hedgehog 3, moon, snowflake,
     gingerbread man, shark, diamond with bars, punk cat, bat emblem, beer mug (with a see-through
     handle), punk cat 2, gorilla, shark 2, circle.
   - **Image import** (PNG/JPG, e.g. a photo or scan of a hand drawing), traced in one of three modes:
