@@ -164,7 +164,11 @@
       }
       const [oo, io] = wallOffsets(p.wallPos, t);
       if (p.flange && p.flangeW > 0) {
-        parts.push({ region: R.sub(R.offset(R0, oo + p.flangeW), R.offset(R0, io)), z0: 0, z1: p.flangeH });
+        // the lip grows outward from every wall, but must not close a through-hole (an outline
+        // nested in another one, e.g. a mug handle): stop it at the hole's wall
+        const filled = R.union(R.expolys(R0).map((ex) => ex.outer));
+        const holes = R.offset(R.sub(filled, R0), -oo);
+        parts.push({ region: R.sub(R.sub(R.offset(R0, oo + p.flangeW), R.offset(R0, io)), holes), z0: 0, z1: p.flangeH });
       }
       clip = R.offset(R0, oo);
     } else {
@@ -405,6 +409,13 @@
     const res = built.res;
     const p = params;
     const [olPts, olPaths] = multiPoly(res.outlines.map((o) => o.pts));
+    // outer rings only (outlines not nested in another outline), to find through-holes
+    let olIdx = 0;
+    const olOuter = [];
+    for (const o of res.outlines) {
+      const idx = o.pts.map(() => olIdx++);
+      if (!res.outlines.some((q) => q !== o && q.absArea > o.absArea && P.inside(o.pts[0], q.pts))) olOuter.push(idx);
+    }
     const details = res.details.map((d) =>
       '  [' + bool(d.closed) + ', ' + (d.height === null ? -1 : num(d.height)) + ', ' + str(d.style) + ', ' + num(d.level) + ', ' + ptsStr(d.pts) + ']'
     );
@@ -461,6 +472,7 @@
     L.push('// ---- shape data ----');
     L.push('outline_pts = ' + olPts + ';');
     L.push('outline_paths = ' + olPaths + ';');
+    L.push('outline_outer_paths = ' + '[' + olOuter.map((a) => '[' + a.join(',') + ']').join(',') + ']' + ';  // without through-holes');
     L.push('// [closed, height (-1 = default), style, level, points]');
     L.push('details = [');
     L.push(details.join(',\n'));
@@ -493,6 +505,7 @@
 has_outline = len(outline_pts) > 0;
 
 module outline2d() { if (has_outline) polygon(outline_pts, outline_paths); }
+module holes2d() { if (has_outline) difference() { polygon(outline_pts, outline_outer_paths); outline2d(); } }
 function o_out(t) = wall_pos == "center" ? t/2 : wall_pos == "outside" ? t : 0;
 function o_in(t)  = wall_pos == "center" ? -t/2 : wall_pos == "outside" ? 0 : -t;
 module grow(d) { if (d == 0) children(); else offset(r = d) children(); }
@@ -522,7 +535,11 @@ module cutter() {
             wall2d(wall + (tip_wall - wall) * (i + 1) / taper_steps);
     if (flange && flange_w > 0)
       linear_extrude(flange_h)
-        difference() { offset(r = o_out(wall) + flange_w) outline2d(); grow(o_in(wall)) outline2d(); }
+        difference() {
+          offset(r = o_out(wall) + flange_w) outline2d();
+          grow(o_in(wall)) outline2d();
+          grow(-o_out(wall)) holes2d();   // keep through-holes open
+        }
     if (bridges && len(bridge_polys) > 0)
       linear_extrude(flange_h) for (b = bridge_polys) polygon(b[0], b[1]);
   }
